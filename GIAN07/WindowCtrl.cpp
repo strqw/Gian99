@@ -221,8 +221,7 @@ void InitMainWindow(void)
 		MainItem[3].ItemPtr[4] = CfgItem + 5;
 	}
 
-	CWinInit(&MainWindow,400,250,0);
-	//CWinInit(&MainWindow,150,200,0);
+	CWinInit(&MainWindow,150,200,0);
 	//CWinInit(&MainWindow,250,150,0);
 }
 

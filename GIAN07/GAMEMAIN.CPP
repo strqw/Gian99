@@ -638,10 +638,11 @@ FBOOL DemoInit(void)
 	MaidSet();
 
 	rnd_seed_set(timeGetTime());
-	GameStage = (rnd()%STAGE_MAX)+1;
-
-//	GameStage = (rnd()%3)+1;		// この部分は体験版(コミケ)だけ //
-//	GameStage = 1;					// こっちはＨＰ体験版用         //
+	#ifdef NEO_WEB_TRIAL
+    GameStage = 1; // HP trial
+#else
+    GameStage = (rnd()%3)+1;		// この部分は体験版(コミケ)だけ //
+#endif
 
 	if(!DemoplayLoad(GameStage)){
 		//ErrInsert("デモプレイデータが存在せず");
@@ -772,23 +773,19 @@ extern FBOOL MusicRoomInit(void)
 	Mid_Tempo(0);
 
 	Mid_TableInit();
-/*
 	Mid_Stop();
-*/
 	if(!LoadMusicRoomComment(0)){
 		ErrInsert("ENEMY.DAT がはかいされています");
 		GameExit();
 		return FALSE;
 	}
-/*
 	if(!LoadMusic(0)){
 		ErrInsert("MUSIC.DAT が破壊されています");
 		GameExit();
 		return FALSE;
 	}
-*/
 	MidiTitle = Mid_GetTitle();
-//	Mid_Play();
+	Mid_Play();
 
 	GameMain = MusicRoomProc;
 
@@ -895,7 +892,6 @@ FVOID GameProc(void)
 		GameMain = PauseProc;
 		return;
 	}
-/*
 	static BYTE count;
 	if(count) count--;
 	if((Key_Data & KEY_TAMA) && count==0){
@@ -906,7 +902,6 @@ FVOID GameProc(void)
 		CEffectSet(Viv.x,Viv.y,CEFC_CIRCLE1);//STAR);
 		count = 30;
 	}
-*/
 	GameMove();
 	if(GameMain != GameProc) return;
 
@@ -1397,8 +1392,7 @@ FVOID MusicRoomProc(void)
 
 		SetRect(&src,0,392,640,432);
 		GrpBlt(&src,8,410,GrEnemy);
-		//GrpDrawSpect(0,480);
-		GrpDrawSpect(352,128);
+		GrpDrawSpect(0,479); // Last valid scanline of the 480-line surface.
 		GrpDrawNote();
 
 		m = (Mid_PlayTime/1000)/60;
