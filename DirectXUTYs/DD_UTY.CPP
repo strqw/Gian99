@@ -510,6 +510,7 @@ static FVOID GrpFlipFS(void)
 	}
 }
 
+#include "Neo.h"
 static FVOID GrpFlipWnd(void)
 {
     if(CaptureFlag && (GetAsyncKeyState(VK_SNAPSHOT)&0x8000))
@@ -537,8 +538,18 @@ static FVOID GrpFlipWnd(void)
     if(dc) {
         RECT client = {};
         GetClientRect(DxObj.hWnd, &client);
-        StretchDIBits(dc, 0,0,client.right,client.bottom, 0,0,640,480, frame.lpSurface,
+        HDC layer = NeoVisible() ? CreateCompatibleDC(dc) : NULL;
+        HBITMAP image = layer ? CreateCompatibleBitmap(dc,640,480) : NULL;
+        HGDIOBJ previous = image ? SelectObject(layer,image) : NULL;
+        StretchDIBits(image ? layer : dc, 0,0,image ? 640 : client.right,image ? 480 : client.bottom, 0,0,640,480, frame.lpSurface,
             reinterpret_cast<BITMAPINFO*>(&dib), DIB_RGB_COLORS, SRCCOPY);
+        if(image){
+            NeoPaint(layer);
+            StretchBlt(dc,0,0,client.right,client.bottom,layer,0,0,640,480,SRCCOPY);
+            SelectObject(layer,previous);
+            DeleteObject(image);
+        }
+        if(layer) DeleteDC(layer);
         ReleaseDC(DxObj.hWnd, dc);
     }
     DxObj.Back->Unlock(NULL);

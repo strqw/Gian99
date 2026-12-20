@@ -285,7 +285,7 @@ void tama_move(void)
 			tamaTmove(t);
 			tamaOmove(t);
 			if(((t->flag&TF_CLIP)==0)&&
-				((t->x)<GX_MIN-4*64||(t->x)>GX_MAX+4*64||(t->y)<GY_MIN-4*64||(t->y)>GY_MAX+4*64))
+				((t->x)<SHOT_LEFT-4*64||(t->x)>SHOT_RIGHT+4*64||(t->y)<SHOT_TOP-4*64||(t->y)>SHOT_BOTTOM+4*64))
 				t->flag = TF_DELETE;
 			t->count++;
 			if(Viv.muteki) continue;
@@ -311,7 +311,7 @@ void tama_move(void)
 			tamaTmove(t);
 			tamaOmove(t);
 			if(((t->flag&TF_CLIP)==0)&&
-				((t->x)<GX_MIN-8*64||(t->x)>GX_MAX+8*64||(t->y)<GY_MIN-8*64||(t->y)>GY_MAX+8*64))
+				((t->x)<SHOT_LEFT-8*64||(t->x)>SHOT_RIGHT+8*64||(t->y)<SHOT_TOP-8*64||(t->y)>SHOT_BOTTOM+8*64))
 				t->flag = TF_DELETE;
 			t->count++;
 			if(Viv.muteki) continue;
@@ -1024,7 +1024,7 @@ void __fastcall tamaOmove(TAMA_DATA *t)
 		return;
 
 		case(TOP_REFX):		// 反射Ｘ
-			if((t->tx)<GX_MIN||(t->tx)>GX_MAX){
+			if((t->tx)<SHOT_LEFT||(t->tx)>SHOT_RIGHT){
 				t->d  = 128 - t->d;
 				t->vx = -(t->vx);
 				t->x  = t->tx + cosl(t->d,t->v);
@@ -1042,7 +1042,7 @@ void __fastcall tamaOmove(TAMA_DATA *t)
 		return;
 
 		case(TOP_REFY):		// 反射Ｙ
-			if((t->ty)<GY_MIN){
+			if((t->ty)<SHOT_TOP){
 				t->d  = - t->d;
 				t->vy = -(t->vy);
 				t->x  = t->tx + cosl(t->d,t->v);
@@ -1060,7 +1060,7 @@ void __fastcall tamaOmove(TAMA_DATA *t)
 		return;
 
 		case(TOP_REFXY):	// 反射ＸＹ
-			if((t->tx)<GX_MIN||(t->tx)>GX_MAX){
+			if((t->tx)<SHOT_LEFT||(t->tx)>SHOT_RIGHT){
 				t->d  = 128 - t->d;
 				t->vx = -(t->vx);
 				t->x  = t->tx + cosl(t->d,t->v);
@@ -1071,7 +1071,7 @@ void __fastcall tamaOmove(TAMA_DATA *t)
 				else
 					t->option = TOP_REFXY | (op_temp-1);
 			}
-			else if((t->ty)<GY_MIN){
+			else if((t->ty)<SHOT_TOP){
 				t->d  = - t->d;
 				t->vy = -(t->vy);
 				t->x  = t->tx + cosl(t->d,t->v);
@@ -1091,11 +1091,11 @@ void __fastcall tamaOmove(TAMA_DATA *t)
 		case(TOP_DIV):		// 分裂
 			t->x = t->tx;
 			t->y = t->ty;
-			if((t->tx)<GX_MIN||(t->tx)>GX_MAX){
+			if((t->tx)<SHOT_LEFT||(t->tx)>SHOT_RIGHT){
 				op_temp   = 1;
 				TamaCmd.d = 128 - (t->d);
 			}
-			else if((t->ty)<GY_MIN){
+			else if((t->ty)<SHOT_TOP){
 				op_temp   = 1;
 				TamaCmd.d = - (t->d);
 			}

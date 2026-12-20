@@ -194,7 +194,16 @@ extern void MaidDraw(void)
 
 	if(Viv.muteki == VIVDEAD_VAL) draw_flag = 0;
 
-	if(Viv.muteki==0 || draw_flag){
+	if(NeoWide){
+        if(NeoDebug || !Viv.muteki || draw_flag) NeoDrawCactus(Viv.x>>6,Viv.y>>6,false);
+        if(Viv.muteki < VIVDEAD_VAL){
+            NeoDrawCactus((Viv.opx>>6)-SBOPT_DX,Viv.opy>>6,true);
+            NeoDrawCactus((Viv.opx>>6)+SBOPT_DX,Viv.opy>>6,true);
+        }
+        if(Viv.bomb_time && Viv.weapon==2) LaserBombDraw();
+        return;
+    }
+    if(Viv.muteki==0 || draw_flag){
 		BltSetRect(&src,384+Viv.GrpID*32,128,16*2,16*3);
 		GrpBlt(&src,x,y,GrTama);
 	}
@@ -311,11 +320,13 @@ extern void MaidMove(void)
 			Viv.y += (vy>>2);
 		}
 
-		if(Viv.y<SY_MIN)		Viv.y = SY_MIN;
-		else if(Viv.y>SY_MAX)	Viv.y = SY_MAX;
-
-		if(Viv.x<SX_MIN)		Viv.x = SX_MIN;
-		else if(Viv.x>SX_MAX)	Viv.x = SX_MAX;
+		if(NeoWide){
+            Viv.x = max((NeoLeft+12)*64,min((NeoRight-12)*64,Viv.x));
+            Viv.y = max((NeoTop+12)*64,min((NeoBottom-12)*64,Viv.y));
+        } else {
+            Viv.x = max(SX_MIN,min(SX_MAX,Viv.x));
+            Viv.y = max(SY_MIN,min(SY_MAX,Viv.y));
+        }
 	}
 	else{
 		vx = 0;
@@ -399,7 +410,7 @@ extern void MaidSet(void)
 extern void MaidNextStage(void)
 {
 	Viv.x         = Viv.opx = SX_START;
-	Viv.y         = Viv.opx = SY_START;
+	Viv.y         = Viv.opy = NeoWide ? 604*64 : SY_START;
 	Viv.vx        = 0;
 	Viv.vy        = 0;
 
@@ -426,13 +437,13 @@ extern void MaidDead(void)
 	fragment_set(Viv.x,Viv.y,FRG_FATCIRCLE);
 
 	for(i=0; i<50; i++)
-		fragment_set(Viv.x,Viv.y,FRG_HEART);
+		fragment_set(Viv.x,Viv.y,NeoWide ? FRG_STAR1 : FRG_HEART);
 
 	SndPlay(SOUND_ID_DEAD);
 
 	// 座標系セット //
 	Viv.x         = Viv.opx = SX_START;
-	Viv.y         = Viv.opx = SY_START;
+	Viv.y         = Viv.opy = NeoWide ? 604*64 : SY_START;
 	Viv.vx        = 0;
 	Viv.vy        = 0;
 
@@ -463,7 +474,7 @@ extern void MaidDead(void)
 		Viv.evade   = 0;
 		Viv.evadesc = 0;
 
-		GameOverInit();						// ゲームオーバーへと
+		if(!NeoWide) GameOverInit();						// ゲームオーバーへと
 	}
 
 	tama_clear();

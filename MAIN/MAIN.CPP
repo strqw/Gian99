@@ -1,5 +1,6 @@
 #include "GIAN.h"
 #include <direct.h>
+#include "Neo.h"
 
 static constexpr wchar_t APP_CLASS[] = L"NEOGIAN";
 static constexpr wchar_t APP_NAME[] = L"Neo Gian";
@@ -37,19 +38,16 @@ int PASCAL WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 		return FALSE;
 	}
 
-	// 引数があった場合、カレントディレクトリが変わってしまうので... //
-	if(*lpCmdLine){
-		char temp[1000],*p;
-		strcpy(temp,GetCommandLine()+1);
-		if((p=strchr(temp,'\"')) && (strchr(temp,'\\'))){
-			while(*p!='\\') p--;
-			*(p+1)='\0';
-			_chdir(temp);
-		}
-		else return FALSE;
-	}
+	// Use the assets beside the binary, including from VS and relative launches.
+    wchar_t path[MAX_PATH];
+    DWORD length=GetModuleFileNameW(NULL,path,MAX_PATH);
+    if(!length || length>=MAX_PATH) return FALSE;
+    wchar_t* slash=wcsrchr(path,L'\\');
+    if(!slash) return FALSE;
+    slash[1]=0;
+    if(!SetCurrentDirectoryW(path)) return FALSE;
 
-	if(!AppInit(hInstance,nShowCmd)){
+    if(!AppInit(hInstance,nShowCmd)){
 		return FALSE;
 	}
 
@@ -253,7 +251,9 @@ BOOL XInit(void)
 	if(!GameInit()) return FALSE;		// 各種初期化
 	//if(!GameExit()) return FALSE;		// タイトルへ
 	//if(!EndingInit()) return FALSE;
-	if(!SProjectInit()) return FALSE;
+	if(strstr(GetCommandLineA(), "--classic")) {
+        if(!SProjectInit()) return FALSE;
+    } else NeoTitle();
 
 	GrpSetCaptureFilename("秋霜");
 
@@ -266,5 +266,3 @@ void XCleanup(void)
 	CleanupLens();
 	ConfigSave();
 }
-
-

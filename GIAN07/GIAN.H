@@ -61,6 +61,7 @@
 
 
 // 座標関連 //
+#include "Neo.h"
 #define X_MIN		(128)						// 表示Ｘ座標最小値
 #define X_MAX		(511)						// 表示Ｘ座標最大値
 #define X_MID		((X_MAX+X_MIN)/2)

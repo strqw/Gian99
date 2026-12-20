@@ -111,7 +111,8 @@ FVOID MaidTamaSet(void)
 	if((Key_Data&KEY_BOMB) && Viv.bomb_time==0 /*&& Viv.muteki==0*/
 		&& Viv.bomb && SclInfo.MsgFlag==FALSE)
 	{
-		if(Viv.weapon == 0) EnterBombPalette();
+		if(NeoWide) SndPlay(SOUND_ID_SBBOMB);
+        else if(Viv.weapon == 0) EnterBombPalette();
 
 		Viv.bomb_time = MaidBombTime[Viv.weapon&3];		// 装備ごとに変更せよ
 		Viv.muteki    = BOMBMUTEKI_VAL;
@@ -123,12 +124,39 @@ FVOID MaidTamaSet(void)
 		Viv.bomb_time--;
 		MaidBombFunc[Viv.weapon]();
 
-		if(Viv.bomb_time == 0 && Viv.weapon == 0)
+		if(!NeoWide && Viv.bomb_time == 0 && Viv.weapon == 0)
 			LeaveBombPalette();
 	}
 
 	if(Viv.toge_time){
-		MaidTamaFunc[Viv.weapon&3][(Viv.exp+1)>>5]();
+		if(NeoWide && Viv.weapon==0){
+            // Cactus uses the surviving red needles and smoke-trailing satellite missiles.
+            int level=(Viv.exp+1)>>5;
+            if(Viv.toge_time%6==0){
+                TamaCmd={};
+                TamaSTDForm(TID_HOMING_MAIN);
+                TamaSetXY(Viv.x,Viv.y);
+                TamaSetSpd(54,0);
+                TamaSetDeg(-64,6);
+                TamaSetNum(min(5,1+level),0);
+                MTamaSet();
+            }
+            if(level>=2 && Viv.toge_time==9 && !Viv.bomb_time){
+                TamaCmd={};
+                TamaSTDForm(TID_HOMING_SUB);
+                TamaCmd.type=T_SBHOMING;
+                TamaCmd.vd=5;
+                TamaCmd.rep=64;
+                TamaSetSpd(28,4);
+                TamaSetNum(1,0);
+                for(int side=-1;side<=1;side+=2){
+                    TamaSetXY(Viv.opx+side*SBOPT_DX*64,Viv.opy);
+                    TamaSetDeg(64-side*6,0);
+                    MTamaSet();
+                }
+                SndPlay(SOUND_ID_MISSILE);
+            }
+        }else MaidTamaFunc[Viv.weapon&3][(Viv.exp+1)>>5]();
 		Viv.toge_time--;
 	}
 
@@ -167,7 +195,7 @@ FVOID MaidTamaMove(void)
 			tamaTmove(t);
 			tamaOmove(t);
 			t->count++;
-			if(((t->flag&TF_CLIP)==0)&&((t->x)<GX_MIN||(t->x)>GX_MAX||(t->y)<GY_MIN||(t->y)>GY_MAX))
+			if(((t->flag&TF_CLIP)==0)&&((t->x)<SHOT_LEFT||(t->x)>SHOT_RIGHT||(t->y)<SHOT_TOP||(t->y)>SHOT_BOTTOM))
 				t->flag = TF_DELETE;
 
 			if(enemy_damage(t->x,t->y,TogeDamage[t->c])){
