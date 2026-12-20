@@ -111,7 +111,7 @@ FVOID MaidTamaSet(void)
 	if((Key_Data&KEY_BOMB) && Viv.bomb_time==0 /*&& Viv.muteki==0*/
 		&& Viv.bomb && SclInfo.MsgFlag==FALSE)
 	{
-		//if(Viv.weapon == 0) EnterBombPalette();
+		if(Viv.weapon == 0) EnterBombPalette();
 
 		Viv.bomb_time = MaidBombTime[Viv.weapon&3];		// 装備ごとに変更せよ
 		Viv.muteki    = BOMBMUTEKI_VAL;
@@ -123,8 +123,8 @@ FVOID MaidTamaSet(void)
 		Viv.bomb_time--;
 		MaidBombFunc[Viv.weapon]();
 
-		//if(Viv.bomb_time == 0 && Viv.weapon == 0)
-		//	LeaveBombPalette();
+		if(Viv.bomb_time == 0 && Viv.weapon == 0)
+			LeaveBombPalette();
 	}
 
 	if(Viv.toge_time){

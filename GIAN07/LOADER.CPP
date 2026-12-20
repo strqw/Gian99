@@ -27,10 +27,8 @@ char MTitleBuffer[50];
 
 
 
-/*
 static BOOL			bIsBombPalette = FALSE;
 static PALETTEENTRY	tempPalette[256];
-*/
 
 static PALETTEENTRY EnemyPalette[256];
 PALETTEENTRY SProjectPalette[256];
@@ -48,7 +46,7 @@ BOOL InitSurface(void)
 {
 	int			i;
 
-//	bIsBombPalette = FALSE;
+	bIsBombPalette = FALSE;
 
 	GrTama = GrpCreateSurface(640,480,SURFACE_ID_SYSTEM);
 	if(GrTama==NULL) return FALSE;
@@ -99,7 +97,7 @@ BOOL LoadGraph(int stage)
 	HRESULT		ddrval;
 	RECT		src;
 
-//	bIsBombPalette = FALSE;
+	bIsBombPalette = FALSE;
 
 	// 音楽室用 //
 	if(stage==GRAPH_ID_MUSICROOM){
@@ -286,15 +284,13 @@ void LoadPaletteFromMap(void)
 	if(DxObj.Bpp != 8) return;
 	if(!GrMap) return;
 	if(GrMap->GetPalette(&lpdp) != DD_OK) return;
-/*
 	if(bIsBombPalette){
 		lpdp->GetEntries(0, 0, 256, tempPalette);
 	}
 	else{
-*/
 		lpdp->GetEntries(0,0,256,DxObj.pe);
 		GrpSetPalette(DxObj.pe);
-//	}
+	}
 
 	lpdp->Release();
 }
@@ -302,28 +298,9 @@ void LoadPaletteFromMap(void)
 // 敵のパレットにする
 extern void LoadPaletteFromEnemy(void)
 {
-	if(DxObj.Bpp != 8) return;
-	GrpSetPalette(EnemyPalette);
-	return;
-/*
-	LPDIRECTDRAWPALETTE		lpdp;
-
-	if(DxObj.Bpp != 8) return;
-	if(!GrMap) return;
-	if(GrEnemy->GetPalette(&lpdp) != DD_OK) return;
-/*
-	if(bIsBombPalette){
-		lpdp->GetEntries(0, 0, 256, tempPalette);
-	}
-	else{
-*/
-/*
-		lpdp->GetEntries(0,0,256,DxObj.pe);
-		GrpSetPalette(DxObj.pe);
-//	}
-
-	lpdp->Release();
-*/
+    if(DxObj.Bpp != 8) return;
+    if(bIsBombPalette) memcpy(tempPalette, EnemyPalette, sizeof tempPalette);
+    else GrpSetPalette(EnemyPalette);
 }
 
 // ＥＣＬ&ＳＣＬデータ列をメモリ上にロードする //
@@ -967,7 +944,6 @@ BOOL LoadSound(void)
 extern BOOL LoadMusicRoomComment(int no)
 {
 	BIT_DEVICE		*in;
-	int				i, j;
 	BYTE			*temp;
 
 	if(no < 0 || no > 19) return FALSE;
@@ -995,13 +971,12 @@ extern BOOL LoadMusicRoomComment(int no)
 }
 
 
-/*
 // ボム用パレット属性に変更する //
 extern void EnterBombPalette(void)
 {
 	LPDIRECTDRAWPALETTE		lpdp;
 
-	bIsBombPalette = TRUE;
+	if(bIsBombPalette) return;
 
 	if(DxObj.Bpp != 8) return;
 	if(!GrBomber) return;
@@ -1010,8 +985,10 @@ extern void EnterBombPalette(void)
 	// 現在のパレットを記憶する //
 	GrpGetPalette(tempPalette);
 
-	lpdp->GetEntries(0,0,256,DxObj.pe);
-	GrpSetPalette(DxObj.pe);
+	if(lpdp->GetEntries(0,0,256,DxObj.pe) == DD_OK){
+        bIsBombPalette = TRUE;
+        GrpSetPalette(DxObj.pe);
+    }
 
 	lpdp->Release();
 }
@@ -1026,4 +1003,3 @@ extern void LeaveBombPalette(void)
 
 	GrpSetPalette(tempPalette);
 }
-*/
