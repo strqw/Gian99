@@ -18,3 +18,4 @@ void NeoDrawHud(HDC dc);
 extern int NeoTick;
 extern int NeoClear;
 extern bool NeoDebug;
+void NeoAudioFocus(bool active);

@@ -9,30 +9,42 @@ enum Page { Main, Settings, Records, Music, Select, Flight, Paused, Lost, Clear 
 static Page page=Main;
 static int cursor, mainRow, ticks, repeat, track=-1, spectrum[144];
 static WORD held;
-static bool fallback;
+
 static const char* menu[]={"Start","Config","Score","Music","Exit"};
 static const char* weapons[]={"Wide","Homing","Laser","??????","Wide(Debug)","Homing(Debug)","Laser(Debug)"};
-static const char* music[]={"- Plastic Space -","- Frontal Attack -","- Inventive City -","","","Untitled","Untitled","Untitled"};
-static const char* midi[]={"Plastic Space.mid","Frontal Attack.mid","Inventive City.mid"};
-static const int rows[]={5,5,1,9,7,0,2,2,1};
+static const char* music[]={"- Plastic Space -","- Frontal Attack -","- Inventive City -"};
+
+static const int rows[]={5,5,1,4,7,0,2,2,1};
 static unsigned long long scores[5];
 static const COLORREF green=RGB(64,236,126), white=RGB(230,230,243);
 
 bool NeoVisible(){return GameMain==NeoFrame;}
 static void change(Page next,int row=0){
+    if(next==Main || next==Clear || next==Lost) NeoPlayTrack(-1);
     page=next; cursor=row; repeat=0; held=Key_Data;
 }
 
-void NeoPlayTrack(int n){
-    if(!(ConfigDat.SoundFlags&SNDF_MIDI_ENABLE)) return;
-    Mid_Stop(); Mid_TableInit();
-    track=n; fallback=true;
-    if(n>=0 && n<3 && GetFileAttributesA(midi[n])!=INVALID_FILE_ATTRIBUTES){
-        char name[64]; strcpy_s(name,midi[n]);
-        fallback=!Mid_Load(name);
+void NeoAudioFocus(bool active){
+    if(track==1) mciSendStringW(active?L"play neoBoss repeat":L"pause neoBoss",nullptr,0,nullptr);
+    else if(track>=0){
+        if(active) Mid_Play();
+        else Mid_Stop();
     }
-    if(fallback && !LoadMusic(n)) return;
-    Mid_Play();
+}
+void NeoPlayTrack(int n){
+    if(track==1) mciSendStringW(L"close neoBoss",nullptr,0,nullptr);
+    Mid_Stop(); Mid_TableInit();
+    track=-1;
+    if(n<0 || n>2 || !(ConfigDat.SoundFlags&SNDF_MIDI_ENABLE)) return;
+    if(n==1){
+        if(mciSendStringW(L"open \"Music\\Frontal Attack.mp3\" type mpegvideo alias neoBoss",nullptr,0,nullptr)) return;
+    }else{
+        char name[64];
+        strcpy_s(name,n==0?"Music\\Plastic Space.mid":"Music\\Inventive City.mid");
+        if(!Mid_Load(name)) return;
+    }
+    track=n;
+    NeoAudioFocus(true);
 }
 
 void NeoTitle(){
@@ -44,7 +56,7 @@ void NeoTitle(){
     }
     GameMain=NeoFrame;
     change(Main,mainRow);
-    NeoPlayTrack(0);
+
 }
 static void finish(Page result){
     if(!NeoDebug){
@@ -89,8 +101,7 @@ static void action(){
         case Settings: settings(1); break;
         case Records: change(Main,2); break;
         case Music:
-            if(cursor==8) change(Main,3);
-            else if(cursor==3||cursor==4){ Mid_Stop();track=-1; }
+            if(cursor==3) change(Main,3);
             else NeoPlayTrack(cursor);
             break;
         case Select: launch(cursor);break;
@@ -212,21 +223,17 @@ void NeoPaint(HDC dc){
         for(int i=0;i<7;i++) text(dc,97,169+i*16,weapons[i]);
     } else title(dc);
     if(page==Music){
-        panel(dc,86,176,368,9,cursor);
-        for(int i=0;i<8;i++){
+        panel(dc,86,176,368,4,cursor);
+        for(int i=0;i<3;i++){
             int y=179+16*i;
             text(dc,107,y,"#");sprintf_s(buf,"%02d",i);text(dc,115,y,buf,green);
             text(dc,138,y,":");text(dc,154,y,music[i]);
         }
-        text(dc,107,307,"Exit");
+        text(dc,107,227,"Exit");
         fill(dc,460,439,145,1,white);
         for(int i=0;i<144;i++){
             if(i%10==0) fill(dc,460+i,440,1,5,white);
             for(int k=0;k<spectrum[i];k++) SetPixelV(dc,460+i,438-k,RGB(255,max(0,244-k*10),max(0,200-k*17)));
-        }
-        if(fallback && track>=0){
-            sprintf_s(buf,"MUSIC.DAT  #%02d",track);
-            text(dc,86,393,buf,RGB(148,148,164));
         }
     } else if(page==Settings){
         const char* labels[]={"Difficulty","Player","Bomb","Draw skip","Exit"};

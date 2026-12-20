@@ -24,3 +24,10 @@ target_include_directories(CheckArchives PRIVATE DirectXUTYs)
 target_compile_definitions(CheckArchives PRIVATE _CRT_SECURE_NO_WARNINGS)
 enable_testing()
 add_test(NAME Archives COMMAND CheckArchives WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+foreach(song "Plastic Space.mid" "Frontal Attack.mp3" "Inventive City.mid")
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Music/${song}")
+    add_custom_command(TARGET NEOGIAN POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:NEOGIAN>/Music"
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/Music/${song}" "$<TARGET_FILE_DIR:NEOGIAN>/Music" VERBATIM)
+  endif()
+endforeach()

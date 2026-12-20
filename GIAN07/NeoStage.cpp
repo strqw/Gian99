@@ -33,7 +33,7 @@ void shot(ENEMY_DATA& e,int direction,int count,int gap,int speed,int color){
 }
 void waves(){
     const int t=NeoTick, until=bossAt()-t;
-    if(until==0){spawn(3,320,0,0,0); NeoPlayTrack(GameStage==1?1:2);return;}
+    if(until==0){spawn(3,320,0,0,0); NeoPlayTrack(1);return;}
     if(until==180) SndPlay(SOUND_ID_WARNING);
     if(until<300 || t<112) return;
     int age=t-112, pattern=(age/480)%5, k=(age%480);

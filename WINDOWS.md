@@ -23,7 +23,7 @@ Use the arrow keys to move or choose an entry, Z or Enter to confirm, Z to shoot
 
 The two stages use the supplied sprites, sound effects, collision code, weapon routines and enemy pools. Stage geometry, wave timing, boss attacks, debug behavior and screens outside the recording are approximations. The title lettering is sampled from the shipped title bitmap. The timing and layout reference is the recording, not recovered 1999 stage files.
 
-The first three music entries check for `Plastic Space.mid`, `Frontal Attack.mid` and `Inventive City.mid` beside the executable. When missing, the player uses the corresponding numbered MUSIC.DAT entry and labels it in the music room. No prototype recordings or MIDI files are bundled.
+Neo Gian starts silently. Before configuring, place [Plastic Space.mid](https://www16.big.or.jp/~zun/data/smf/zun003.mid) for stage one, [Inventive City.mid](https://www16.big.or.jp/~zun/data/smf/zun004.mid) for stage two and Frontal Attack.mp3 for both bosses under Music/. CMake copies these local files beside the executable in Music/. Missing tracks stay silent. Classic mode retains MUSIC.DAT.
 
 ## Classic reconstruction notes
 

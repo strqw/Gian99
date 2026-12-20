@@ -86,11 +86,11 @@ long FAR PASCAL WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 			bIsActive = (BOOL)wParam;
 			if(bIsActive){
 				bMouseVisible = FALSE;
-				Mid_Play();
+				if(NeoVisible()) NeoAudioFocus(true); else Mid_Play();
 			}
 			else{
 				bMouseVisible = TRUE;
-				Mid_Stop();
+				if(NeoVisible()) NeoAudioFocus(false); else Mid_Stop();
 			}
 		break;
 
@@ -203,6 +203,7 @@ static void AppCleanup(void)
 
 	GrpCleanup();
 	SndCleanup();
+	if(NeoVisible()) NeoPlayTrack(-1);
 	Mid_Stop();
 	Mid_End();
 	Key_End();
