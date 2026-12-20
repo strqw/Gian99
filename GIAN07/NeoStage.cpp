@@ -125,6 +125,34 @@ void backdrop(){
     GrpLock();
     for(int y=40;y<440;y++){
         int u=(y+8192-NeoTick/2)&511;
+        // The opening platform scrolls down through the middle of the playfield.
+        int v=y+30-NeoTick/2;
+        if(GameStage==1 && v>=-100 && v<=376){
+            int l=286+max(0,90-v)-min(66,max(0,v-193))+max(0,v-350);
+            int r=541-min(101,max(0,v-99))-max(0,v-300);
+            int bevel=min(5,376-v);
+            GrpSetColor(3,3,3); GrpLine(l,y,r,y);
+            if(bevel>=2){
+                GrpSetColor(5,5,5); GrpLine(l+2,y,r-2,y);
+            }
+            if(bevel==5){
+                GrpSetColor(0,0,2); GrpLine(l+5,y,r-5,y);
+                if(v>=112 && v<=180){
+                    int cut=max(0,9-min(v-112,180-v));
+                    GrpSetColor(2,0,0);GrpLine(314+cut,y,420-cut,y);
+                }
+                if(v>=292 && v<=346){
+                    int cut=max(0,7-min(v-292,346-v));
+                    GrpSetColor(2,0,0);GrpLine(270+cut,y,350-cut,y);
+                }
+                if(v>=242 && v<252){
+                    GrpSetColor(3,3,3);GrpLine(440,y,488,y);
+                    for(int x=440;x<486;x+=12){
+                        GrpSetColor(5,4,1);GrpLine(x+(v-242)/2,y,x+7+(v-242)/2,y);
+                    }
+                }
+            }
+        }
         for(int side=0;side<2;side++){
             int p=(u+side*173)&511;
             if(GameStage==2){
@@ -143,19 +171,27 @@ void backdrop(){
                 }
                 continue;
             }
-            int edge=44+min(78,max(0,147-abs(226-p)));
+            int edge=44+min(110,max(0,172-abs(226-p)));
+            if(v>=-100 && v<=440){
+                edge=side?111-min(111,max(0,211-v)):30+min(85,max(0,90-v));
+                if(side && v<101) continue;
+            }
 
             int x=side?599:40, d=side?-1:1;
             GrpSetColor(0,0,2);
             GrpLine(x,y,x+d*edge,y);
             GrpSetColor(3,3,3); GrpLine(x+d*edge,y,x+d*(edge+5),y);
             GrpSetColor(5,5,5); GrpLine(x+d*(edge+3),y,x+d*(edge+4),y);
-            if(p>188 && p<249){
+            if(edge>=96 && p>188 && p<249){
                 int inset=max(0,6-min(p-188,249-p));
                 GrpSetColor(2,0,0);GrpLine(x+d*(14+inset),y,x+d*(92-inset),y);
             }
-            if(p>=96 && p<=104){
-                GrpSetColor(5,4,2);GrpLine(x+d*edge,y,x+d*(edge+60),y);
+            if(v < -100 && p>=96 && p<=104){
+                GrpSetColor(3,3,3);GrpLine(x+d*edge,y,x+d*(edge+60),y);
+                for(int i=0;i<56;i+=14){
+                    int offset=edge+i+(p-96)/2;
+                    GrpSetColor(5,4,1);GrpLine(x+d*offset,y,x+d*(offset+6),y);
+                }
             }
         }
     }
@@ -219,40 +255,64 @@ void NeoDrawStage(){
 }
 
 void NeoDrawHud(HDC dc){
-    static HFONT miniature=CreateFontA(10,6,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,0,0,NONANTIALIASED_QUALITY,FIXED_PITCH,"Terminal");
     const COLORREF green=RGB(75,224,120), gray=RGB(180,176,184);
     auto label=[&](int x,int y,const char* s,COLORREF color){
         SetTextColor(dc,color);TextOutA(dc,x,y,s,(int)strlen(s));
     };
     auto meter=[&](int x,int y,int value){
-        RECT r={x,y,x+134,y+10};SetDCBrushColor(dc,gray);
-        FrameRect(dc,&r,(HBRUSH)GetStockObject(DC_BRUSH));
-        InflateRect(&r,-1,-1);
+        RECT r={x,y,x+134,y+10};
         SetDCBrushColor(dc,RGB(8,7,37));
         FillRect(dc,&r,(HBRUSH)GetStockObject(DC_BRUSH));
-        int w=min(130,max(0,value*130/255));
+        for(int i=0;i<134;i+=2){
+            NeoSprite(dc,x+i,y,30,80,2,3);
+            NeoSprite(dc,x+i,y+7,30,93,2,3);
+        }
+        for(int j=0;j<2;j++){
+            NeoSprite(dc,x,y+3+j*2,0,84,3,2);
+            NeoSprite(dc,x+131,y+3+j*2,73,84,3,2);
+        }
+        int w=min(128,max(0,value*128/255));
         for(int i=0;i<w;i++){
             SetDCBrushColor(dc,RGB(min(255,i*3),min(255,515-i*3),54));
-            RECT bar={x+2+i,y+2,x+3+i,y+8};FillRect(dc,&bar,(HBRUSH)GetStockObject(DC_BRUSH));
+            RECT bar={x+3+i,y+3,x+4+i,y+7};FillRect(dc,&bar,(HBRUSH)GetStockObject(DC_BRUSH));
         }
     };
     char s[96];
-    RECT scoreBox={40,40,174,56};
-    SetDCBrushColor(dc,RGB(7,6,43));FillRect(dc,&scoreBox,(HBRUSH)GetStockObject(DC_BRUSH));
     sprintf_s(s,"%016lld",Viv.score); int first=0;while(first<15 && s[first]=='0') ++first;
     label(40,39,s,RGB(47,47,83));label(40+first*8,39,s+first,green);
-    auto old=SelectObject(dc,miniature);
+    auto old=SelectObject(dc,WinGrpInfo.SmallFont);
     meter(40,56,Viv.evade_c);
     if(Viv.evade_c){sprintf_s(s,"EVADE: %03d",Viv.evade);label(42,66,s,green);}
     sprintf_s(s,"POWER: %03d",Viv.exp);label(466,39,s,green);
     meter(465,49,Viv.exp);
     label(466,60,"BOMB",green);
-    for(int i=0;i<Viv.bomb;i++) label(584-12*i,60,"<>",RGB(255,154,142));
+    for(int i=0;i<Viv.bomb;i++) NeoSprite(dc,582-14*i,57,608,432,16,16);
     meter(465,70,Viv.bomb_time ? min(255,int(Viv.bomb_time)*255/240) : Viv.exp2);
-    if(NeoClear) label(280,226,"STAGE CLEAR",green);
-    else if(NeoTick<130){sprintf_s(s,"STAGE %d",GameStage);label(292,232,s,green);}
-    else if(NeoTick>bossAt()-180 && NeoTick<bossAt()){
-        label(291,200,"WARNING",green);label(225,220,"ENEMY ATTACK SHIP APPROACHING",green);
+    // Each line has its own entry delay, direction and departure.
+    auto slide=[&](const char* str,int y,int age,int duration,int dir,int travel){
+        if(age<0 || age>=duration) return;
+        int left=max(0,travel-age), right=max(0,age-duration+travel);
+        int x=320-4*int(strlen(str))+dir*416*(right*right-left*left)/(travel*travel);
+        for(;*str;str++,x+=8){
+            if(x<40 || x>592 || *str==' ') continue;
+            char c=*str;
+            if(c>='A' && c<='Z') NeoSprite(dc,x,y,432+8*(c-'A'),432,8,16,true);
+            else if(c>='a' && c<='z') NeoSprite(dc,x,y,432+8*(c-'a'),416,8,16,true);
+            else if(c>='0' && c<='9') NeoSprite(dc,x,y,432+8*(c-'0'),448,8,16,true);
+            else label(x,y,"?",green);
+        }
+    };
+    int direction=GameStage==1?-1:1;
+    if(NeoClear) slide("STAGE CLEAR",226,NeoClear,150,direction,32);
+    else if(NeoTick<130){
+        sprintf_s(s,"STAGE %d",GameStage);
+        slide(s,232,NeoTick,130,direction,36);
+    }else if(NeoTick>=bossAt()-180 && NeoTick<bossAt()){
+        int t=NeoTick-bossAt()+180;
+        slide("WARNING",192,t,164,direction,32);
+        sprintf_s(s,"STAGE %d BOSS   ???? Z?? ????",GameStage);
+        slide(s,212,t-10,160,-direction,38);
+        slide("Approaching",232,t-21,159,direction,44);
     }
     for(int i=0;i<EnemyNow;i++) if(paths[EnemyInd[i]].kind==3)
         meter(253,42,Enemy[EnemyInd[i]].hp*255/paths[EnemyInd[i]].maxHp);

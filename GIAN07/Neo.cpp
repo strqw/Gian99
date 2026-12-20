@@ -200,22 +200,56 @@ static void logo(HDC dc){
     }
     TextOutW(dc,416,330,L"仮",1);
 }
+// Indexed system sheet and debugger alphabet. Index zero is the colour key.
+void NeoSprite(HDC dc,int x,int y,int sx,int sy,int w,int h,bool font){
+    struct Sheet {
+        BYTE* data;
+        Sheet(int entry){
+            BIT_DEVICE* f=FilStartR("GRAPH.DAT",BD_FILE_READ);
+            data=f?MemExpand(f,entry):nullptr;
+            if(f) FilEnd(f);
+            if(data){
+                auto info=(BITMAPINFOHEADER*)(data+14);
+                if(info->biWidth!=640 || info->biHeight!=480 || info->biBitCount!=8){
+                    LocalFree(data);data=nullptr;
+                }
+            }
+        }
+        ~Sheet(){if(data) LocalFree(data);}
+    };
+    static Sheet systemSheet(0), letters(12);
+    BYTE* data=font?letters.data:systemSheet.data;
+    if(!data) return;
+    auto palette=(RGBQUAD*)(data+54);
+    auto bits=data+((BITMAPFILEHEADER*)data)->bfOffBits;
+    for(int j=0;j<h;j++) for(int i=0;i<w;i++){
+        BYTE id=bits[(479-sy-j)*640+sx+i];
+        if(id){
+            auto c=palette[id];
+            SetPixelV(dc,x+i,y+j,RGB(c.rgbRed,c.rgbGreen,c.rgbBlue));
+        }
+    }
+}
 static void title(HDC dc){
-    for(int i=0;i<31;i++){
-        int d=i*79, r=(ticks*2+i*91)%306;
-        int x=320+cosl(d,r), y=300+sinl(d,r);
-        if(y<10||y>465) continue;
-        fill(dc,x-2,y-2,5,5,RGB(43,0,13));fill(dc,x-1,y-1,3,3,RGB(132,0,36));SetPixelV(dc,x,y,RGB(255,45,77));
+    for(int i=0;i<18;i++){
+        int age=(ticks+i*17)%306, d=(ticks-age)/3+i*71;
+        int x=320+cosl(d,age), y=300+sinl(d,age);
+        if(y<8||y>472) continue;
+        int intensity=140+sinl(age*2,65);
+        fill(dc,x-2,y-2,5,5,RGB(intensity/5,0,12));
+        fill(dc,x-1,y-1,3,3,RGB(intensity,0,42));
+        SetPixelV(dc,x,y,RGB(255,intensity/2,104));
     }
     SetTextColor(dc,white); logo(dc);
     panel(dc,156,46,358,1,-1);
+    SetTextCharacterExtra(dc,1);
     text(dc,169,49,"Project B.G. MultiWindowSystem  Mk-II");
+    SetTextCharacterExtra(dc,0);
     panel(dc,76,166,98,5,page==Main?cursor:mainRow);
     for(int i=0;i<5;i++) text(dc,97,169+i*16,menu[i]);
 }
 void NeoPaint(HDC dc){
-    static HFONT font=CreateFontA(16,8,0,0,FW_NORMAL,0,0,0,SHIFTJIS_CHARSET,0,0,NONANTIALIASED_QUALITY,FIXED_PITCH,"MS Gothic");
-    auto old=SelectObject(dc,font); SetBkMode(dc,TRANSPARENT);
+    auto old=SelectObject(dc,WinGrpInfo.NormalFont); SetBkMode(dc,TRANSPARENT);
     char buf[96];
     if(NeoWide) NeoDrawHud(dc);
     else if(page==Select){

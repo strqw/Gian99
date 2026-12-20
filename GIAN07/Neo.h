@@ -19,3 +19,4 @@ extern int NeoTick;
 extern int NeoClear;
 extern bool NeoDebug;
 void NeoAudioFocus(bool active);
+void NeoSprite(HDC dc,int x,int y,int sx,int sy,int w,int h,bool font=false);
