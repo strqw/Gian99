@@ -1,8 +1,8 @@
 #include "GIAN.h"
 #include <direct.h>
 
-static constexpr wchar_t APP_CLASS[] = L"GIAN07";
-static constexpr wchar_t APP_NAME[] = L"秋霜玉";
+static constexpr wchar_t APP_CLASS[] = L"NEOGIAN";
+static constexpr wchar_t APP_NAME[] = L"Neo Gian";
 
 
 // プロトタイプ宣言 //
@@ -169,7 +169,7 @@ static BOOL AppInit(HINSTANCE hInstance,int nCmdShow)
     if(!RegisterClassExW(&wc)) return FALSE;
 
     const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-    RECT bounds = {0, 0, 1200, 900};
+    RECT bounds = {0, 0, 640, 480};
     if(!AdjustWindowRect(&bounds, style, FALSE)) return FALSE;
     hWndMain = CreateWindowExW(0, APP_CLASS, APP_NAME, style | WS_VISIBLE,
         CW_USEDEFAULT, CW_USEDEFAULT, bounds.right - bounds.left,
