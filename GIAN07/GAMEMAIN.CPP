@@ -1033,13 +1033,10 @@ FVOID WeaponSelectProc(void)
 	BltSetRect(src+3,56,392,56,48);
 
 	deg += spd;
-	if(deg>=85 || deg<=-85){
-	//if(deg>=64 || deg<=-64){
-		//if(spd<0) Viv.weapon = (Viv.weapon+3)%4;
-		//else      Viv.weapon = (Viv.weapon+1)%4;
-		if(spd<0) Viv.weapon = (Viv.weapon+2)%3;
-		else      Viv.weapon = (Viv.weapon+1)%3;
-		spd = 0;
+	if(deg>=64 || deg<=-64){
+        if(spd<0) Viv.weapon = (Viv.weapon+3)%4;
+        else      Viv.weapon = (Viv.weapon+1)%4;
+        spd = 0;
 		deg = 0;
 		SndPlay(SOUND_ID_BUZZ);
 	}
@@ -1053,26 +1050,24 @@ FVOID WeaponSelectProc(void)
 	switch(Key_Data){
 		case(KEY_RIGHT):
 			if(spd<0){
-				//Viv.weapon = (Viv.weapon+3)%4;
-				//deg+=64;
-				Viv.weapon = (Viv.weapon+2)%3;
-				deg+=85;
+				Viv.weapon = (Viv.weapon+3)%4;
+				deg+=64;
 			}
 			spd  = 3;
 		break;
 
 		case(KEY_LEFT):
 			if(spd>0){
-				//Viv.weapon = (Viv.weapon+1)%4;
-				//deg-=64;
-				Viv.weapon = (Viv.weapon+1)%3;
-				deg-=85;
+				Viv.weapon = (Viv.weapon+1)%4;
+				deg-=64;
 			}
 			spd  = -3;
 		break;
 
 		case(KEY_TAMA):case(KEY_RETURN):
 			if(spd) break;
+            // The fourth firing table and cactus bomb are empty in the surviving source.
+            if(Viv.weapon==3) { SndPlay(SOUND_ID_CANCEL); break; }
 			if(GameStage == GRAPH_ID_EXSTAGE){
 				if(!((1<<Viv.weapon) & ConfigDat.ExtraStgFlags)) break;
 			}
@@ -1148,10 +1143,8 @@ FVOID WeaponSelectProc(void)
 		BltSetRect(&rc,72,272+d,56,8);
 		GrpBlt(&rc,400-28+4,420,GrTama);
 
-		for(i=0;i<3;i++){
-		//for(i=0;i<4;i++){
-			//d = (-i+Viv.weapon)*64 + deg - 64;
-			d = (-i+Viv.weapon)*85 + deg - 64;
+		for(i=0;i<4;i++){
+			d = (-i+Viv.weapon)*64 + deg - 64;
 			x = 120 + cosl(d,90) - 56/2;
 			y = 260 + sinl(d,110) - 48/2;
 			GrpBlt(src+i,x,y,GrTama);
@@ -1160,11 +1153,11 @@ FVOID WeaponSelectProc(void)
 		GrpLock();
 		GrpSetColor(0,0,1);
 		GrpSetAlpha(128, ALPHA_NORM);
-		for(i=0;i<3;i++){
-			if(GameStage != GRAPH_ID_EXSTAGE) continue;
+		for(i=0;i<4;i++){
+			if(i!=3 && GameStage != GRAPH_ID_EXSTAGE) continue;
 			if((1<<i) & ConfigDat.ExtraStgFlags) continue;
 
-			d = (-i+Viv.weapon)*85 + deg - 64;
+			d = (-i+Viv.weapon)*64 + deg - 64;
 			x = 120 + cosl(d,90) - 56/2;
 			y = 260 + sinl(d,110) - 48/2;
 			GrpBoxA(x, y, x+56, y+48);
@@ -1195,6 +1188,7 @@ FVOID WeaponSelectProc(void)
 		}
 		MaidDraw();
 		MaidTamaDraw();
+		if(Viv.weapon==3) GrpPut16(320, 120, "TYPE D  ?????");
 
 		BltSetRect(&rc,72,272+16,56,8);
 		GrpBlt(&rc,468,400,GrTama);
