@@ -973,22 +973,23 @@ extern BOOL LoadMusicRoomComment(int no)
 	if(no < 0 || no > 19) return FALSE;
 
 	if((in=FilStartR("ENEMY.DAT",BD_FILE_READ))==NULL) return FALSE;
-	if((temp=MemExpand(in, 27+no))==NULL) return FALSE;
-	FilEnd(in);
+	// One title and twelve fixed-width Shift-JIS rows per track.
+    const DWORD width = 19 * 2;
+    const DWORD rows = _countof(MCommentBuffer);
+    const DWORD index = 27 + no;
+    temp = (index < FileHead.n && FileInfo[index].size >= (rows + 1) * width)
+        ? MemExpand(in, index) : NULL;
+    FilEnd(in);
+    if(!temp) return FALSE;
 
-	for(i=0; i<19*2; i++){
-		MTitleBuffer[i] = (BYTE)temp[i];
-	}
-	MTitleBuffer[19*2] = '\0';
+    memcpy(MTitleBuffer, temp, width);
+    MTitleBuffer[width] = 0;
+    for(DWORD row = 0; row < rows; ++row){
+        memcpy(MCommentBuffer[row], temp + (row + 1) * width, width);
+        MCommentBuffer[row][width] = 0;
+    }
 
-	for(i=0; i<20; i++){
-		for(j=0; j<19*2; j++){
-			MCommentBuffer[i][j] = (BYTE)temp[(i+1)*19*2 + j];
-		}
-		MCommentBuffer[i][19*2] = '\0';
-	}
-
-	LocalFree(temp);
+    LocalFree(temp);
 
 	return TRUE;
 }
